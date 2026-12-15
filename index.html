@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
-/* ── v9 · 새벽 한지 ─────────────────────────
+/* ── v10 · 새벽 한지 ─────────────────────────
    아침에 가장 먼저 보는 종이 한 장.
    상자·화살표·해설 없이, 글귀만 숨 쉬게.
 ──────────────────────────────────────────── */
@@ -30,6 +30,7 @@
   --lotus:  #9a5f7b;   /* 연꽃 — 불교 말씀 */
   --moss:   #5e7a53;   /* 이끼 — 사실은 그랬다 */
   --indigo: #4a5f84;   /* 쪽빛 — 시험 영어 */
+  --amber:  #a6712a;   /* 호박 — 오늘의 질문 */
   --paper-shadow: rgba(42,38,34,0.06);
   --toast-bg: #2a2622;
   --toast-ink: #f3eee3;
@@ -48,6 +49,7 @@
     --lotus:  #c58aa8;
     --moss:   #8fb07f;
     --indigo: #8ea3cc;
+    --amber:  #d8a85c;
     --paper-shadow: rgba(0,0,0,0.3);
     --toast-bg: #ebe5d8;
     --toast-ink: #16151b;
@@ -185,13 +187,68 @@ body {
 }
 
 .toast {
-  position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px);
+  position: fixed; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px);
   background: var(--toast-bg); color: var(--toast-ink); padding: 9px 16px; border-radius: 999px;
-  font-size: 13px; opacity: 0; transition: .25s; pointer-events: none; z-index: 50; white-space: nowrap;
+  font-size: 13px; opacity: 0; transition: .25s; pointer-events: none; z-index: 70; white-space: nowrap;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 .foot { margin-top: 10px; font-size: 11px; color: var(--muted2); letter-spacing: 0.08em; text-align: center; }
+
+/* ── v10 · 오늘의 질문 ── */
+.piece.amber .label::before { background: var(--amber); }
+
+/* ── v10 · 아래 고정 버튼 (턱 당기기 · 매달리기 · 명상) ── */
+.dock {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 45;
+  display: flex; gap: 2px; padding: 4px; border-radius: 999px;
+  background: var(--bg2); border: 1px solid var(--line2);
+  box-shadow: 0 6px 22px var(--paper-shadow);
+}
+.dock button {
+  background: none; border: none; border-radius: 999px; padding: 10px 15px;
+  font-family: 'Noto Sans KR', sans-serif; font-size: 13.5px; font-weight: 400;
+  color: var(--ink2); cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+}
+.dock button:active { background: var(--line); }
+.dock button.done::after { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--moss); margin-left: 6px; vertical-align: 3px; }
+
+/* ── v10 · 타이머 화면 ── */
+.tm { position: fixed; inset: 0; z-index: 60; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; display: none; }
+.tm.open { display: block; }
+.tm-in { max-width: 480px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 22px calc(40px + env(safe-area-inset-bottom)); }
+.tm-top { display: flex; justify-content: space-between; align-items: center; min-height: 40px; }
+.tm-back { background: none; border: none; color: var(--muted); font-size: 13px; letter-spacing: 0.08em; padding: 10px 10px 10px 0; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; }
+.tm-today { font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; text-align: right; }
+.tm-tabs { display: flex; gap: 6px; margin: 10px 0 22px; }
+.tm-tabs button {
+  flex: 1; background: none; border: 1px solid var(--line); border-radius: 12px; padding: 11px 4px;
+  font-family: 'Noto Sans KR', sans-serif; font-size: 14px; font-weight: 400; color: var(--muted); cursor: pointer;
+}
+.tm-tabs button.on { border-color: var(--ink); color: var(--ink); }
+.tm-stage { text-align: center; padding: 8px 0 4px; }
+.tm-phase { font-family: 'Nanum Myeongjo', serif; font-size: 22px; font-weight: 700; min-height: 34px; color: var(--ink); }
+.tm-count { font-family: 'Nanum Myeongjo', serif; font-size: 104px; font-weight: 400; line-height: 1.15; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tm-count.small { font-size: 78px; line-height: 1.54; }
+.tm-set { font-size: 13.5px; color: var(--muted); min-height: 22px; }
+.tm-bar { height: 3px; background: var(--line); margin: 18px 0 22px; overflow: hidden; border-radius: 2px; }
+.tm-bar i { display: block; height: 100%; width: 0; background: currentColor; }
+.tm .c-prep { color: var(--muted); } .tm .c-hold { color: var(--red); } .tm .c-rest { color: var(--moss); } .tm .c-sit { color: var(--lotus); }
+.tm-go { width: 100%; background: var(--ink); color: var(--bg); border: 1px solid var(--ink); border-radius: 14px; padding: 16px; font-size: 17px; font-weight: 500; font-family: 'Noto Sans KR', sans-serif; cursor: pointer; }
+.tm-go.on { background: none; color: var(--ink); border-color: var(--line2); }
+.tm-note { font-size: 12.5px; color: var(--muted); line-height: 1.6; min-height: 20px; margin: 10px 2px 0; word-break: keep-all; }
+.tm-sounds { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 18px 0 14px; }
+.tm-sounds button { background: var(--bg2); border: none; border-radius: 10px; padding: 9px 4px; font-family: 'Noto Sans KR', sans-serif; font-size: 11.5px; color: var(--muted); cursor: pointer; line-height: 1.5; }
+.tm-sounds b { display: block; font-size: 13.5px; font-weight: 400; color: var(--ink2); }
+.tm-opts { border-top: 1px solid var(--line); }
+.tm-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--ink2); }
+.tm-step { display: flex; align-items: center; gap: 4px; }
+.tm-step button { width: 40px; height: 38px; border-radius: 10px; border: 1px solid var(--line2); background: none; color: var(--ink); font-size: 19px; line-height: 1; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; }
+.tm-step span { min-width: 84px; text-align: center; font-weight: 400; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tm-row input[type=range] { width: 170px; accent-color: var(--red); }
+.tm-opts.busy { opacity: .45; pointer-events: none; }
+.tm-total { font-size: 12px; color: var(--muted); text-align: right; margin: 8px 2px 0; }
 
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px);} to { opacity: 1; transform: none;} }
 @keyframes pulse { 0%,100% { opacity: 1;} 50% { opacity: .3;} }
@@ -210,7 +267,7 @@ body {
 
   <header class="header">
     <div>
-      <div class="brand" onclick="location.reload()">오늘의 행복<b>v9</b></div>
+      <div class="brand" onclick="location.reload()">오늘의 행복<b>v10</b></div>
       <div class="date" id="headerDate"></div>
       <div class="date-sub"><span id="headerDay"></span><span class="season" id="headerSeason" onclick="toggleSeason()"></span></div>
     </div>
@@ -222,6 +279,12 @@ body {
     <div class="label" id="quoteDateLabel">오늘의 명언</div>
     <div class="verse big" id="quoteText"></div>
     <div class="by"><span id="quoteAuthor"></span><span class="tag" id="quoteBadge" style="display:none;"></span><span class="meta" id="quoteMeta"></span></div>
+  </section>
+
+  <!-- 1-2. 오늘의 질문 (v10) -->
+  <section class="piece amber">
+    <div class="label">오늘의 질문</div>
+    <div class="verse" id="askText"></div>
   </section>
 
   <!-- 2. 오늘의 불교 말씀 -->
@@ -265,143 +328,233 @@ body {
 </div>
 <div class="toast" id="toast"></div>
 
+<!-- v10 · 아래 고정 버튼 -->
+<nav class="dock" id="dock">
+  <button data-r="chin" onclick="openTimer('chin')">턱 당기기</button>
+  <button data-r="hang" onclick="openTimer('hang')">매달리기</button>
+  <button data-r="med" onclick="openTimer('med')">명상</button>
+</nav>
+
+<!-- v10 · 타이머 화면 -->
+<div class="tm" id="tm">
+  <div class="tm-in">
+    <div class="tm-top">
+      <button class="tm-back" onclick="closeTimer()">← 오늘의 행복</button>
+      <span class="tm-today" id="tmToday"></span>
+    </div>
+    <div class="tm-tabs" id="tmTabs">
+      <button data-r="chin">턱 당기기</button>
+      <button data-r="hang">매달리기</button>
+      <button data-r="med">명상</button>
+    </div>
+    <div class="tm-stage">
+      <div class="tm-phase" id="tmPhase"></div>
+      <div class="tm-count" id="tmCount">–</div>
+      <div class="tm-set" id="tmSet"></div>
+      <div class="tm-bar" id="tmBarWrap"><i id="tmBar"></i></div>
+      <button class="tm-go" id="tmGo">시작</button>
+    </div>
+    <div class="tm-note" id="tmNote"></div>
+    <div class="tm-sounds" id="tmSounds"></div>
+    <div class="tm-opts" id="tmOpts"></div>
+    <div class="tm-total" id="tmTotal"></div>
+  </div>
+</div>
+
 <script>
 // ══════════════════════════════════════════
-// 명언 v8 — 작게, 가볍게, 아침에.
-// 주제: 새벽 · 보는 눈 · 작은 반복 · 아름다움 · 질문.
-// 출처를 확인해 실었고, 흔히 떠도는 말이라도 출처가 불확실한 건 뺐어.
+// 명언 v10 — 두 번째 묶음. (v8 묶음이 한 바퀴 돌아서 전부 새로 바꿨어.)
+// 주제: 새로 보는 눈 · 비움 · 한 걸음 · 스스로 생각하기.
+// 출처를 아는 것만 실었고, 흔히 떠돌아도 출처가 불확실한 말은 뺐어.
 // [AI 창작] 배지가 붙은 것은 AI 언어모델 클로드가 쓴 문장이야.
 // ══════════════════════════════════════════
 const QUOTES = [
-  { text: "새벽에 일어나기 싫을 때 스스로에게 말하라.\n나는 사람의 일을 하러 일어나는 것이다.", author: "마르쿠스 아우렐리우스", meta: "로마 · 황제이자 스토아 철학자 — 『명상록』 5권", years: "121 — 180" },
-  { text: "일 년의 계획은 봄에 있고,\n하루의 계획은 새벽에 있다.", author: "『명심보감』 입교편", meta: "고려 말 엮음 — 공자의 '삼계도'를 옮긴 구절", years: "" },
-  { text: "인간 영혼이 이 세상에서 하는 가장 위대한 일은\n무언가를 보는 것이다.\n그리고 본 것을 꾸밈없이 말하는 것이다.", author: "존 러스킨 (John Ruskin)", meta: "영국 · 미술비평가 — 『근대 화가론』", years: "1819 — 1900" },
-  { text: "아름다움이 세상을 구원할 것이다.", author: "표도르 도스토옙스키", meta: "러시아 · 소설가 — 『백치』 속 미쉬킨 공작의 말", years: "1821 — 1881" },
-  { text: "세상에서 가장 좋고 아름다운 것은\n보이지도 만져지지도 않는다.\n마음으로 느껴야 한다.", author: "헬렌 켈러 (Helen Keller)", meta: "미국 · 작가, 사회운동가", years: "1880 — 1968" },
-  { text: "내가 고양이와 놀 때,\n사실은 고양이가 나를 데리고 노는 것인지\n누가 알겠는가.", author: "미셸 드 몽테뉴", meta: "프랑스 · 사상가 — 『수상록』 2권", years: "1533 — 1592" },
-  { text: "위대한 일은\n작은 일들이 모여 이루어진다.", author: "빈센트 반 고흐", meta: "네덜란드 · 화가 — 동생 테오에게 보낸 편지, 1882", years: "1853 — 1890" },
-  { text: "바위를 백 번 두드려도 금 하나 가지 않다가\n백한 번째에 둘로 갈라진다.\n그 한 번이 아니라, 앞의 백 번이 쪼갠 것이다.", author: "제이콥 리스 (Jacob Riis)", meta: "덴마크계 미국 · 사진기자 — 석공 이야기", years: "1849 — 1914" },
-  { text: "가장 느린 사람이라도 목표를 잃지 않으면,\n목표 없이 헤매는 가장 빠른 사람보다 빠르다.", author: "고트홀트 레싱 (G. E. Lessing)", meta: "독일 · 극작가, 철학자", years: "1729 — 1781" },
-  { text: "아는 것만으로는 충분하지 않다. 써야 한다.\n마음먹는 것만으로는 충분하지 않다. 해야 한다.", author: "요한 볼프강 폰 괴테", meta: "독일 · 작가 — 『빌헬름 마이스터의 편력시대』", years: "1749 — 1832" },
-  { text: "우리에게 시간이 적은 것이 아니다.\n잃어버리는 시간이 많은 것이다.", author: "세네카 (Seneca)", meta: "로마 · 스토아 철학자 — 『인생의 짧음에 관하여』", years: "BC 4 — AD 65" },
-  { text: "먼저 네가 어떤 사람이 되려는지\n스스로에게 말하라.\n그런 다음, 해야 할 일을 하라.", author: "에픽테토스 (Epictetus)", meta: "그리스 · 스토아 철학자 — 『담화록』 3권", years: "55 — 135" },
-  { text: "질문 자체를 사랑하라.\n지금은 답을 찾지 말라.\n언젠가 먼 미래에, 자기도 모르는 사이에\n답 속으로 걸어 들어가 살게 될 것이다.", author: "라이너 마리아 릴케", meta: "오스트리아 · 시인 — 『젊은 시인에게 보내는 편지』", years: "1875 — 1926" },
-  { text: "중요한 것은 질문을 멈추지 않는 것이다.\n호기심은 그 자체로 존재할 이유가 있다.", author: "알베르트 아인슈타인", meta: "독일계 미국 · 물리학자 — LIFE 인터뷰, 1955", years: "1879 — 1955" },
-  { text: "인간의 모든 불행은 단 하나에서 온다.\n방 안에 조용히 머물 줄 모르는 것.", author: "블레즈 파스칼 (Blaise Pascal)", meta: "프랑스 · 수학자, 철학자 — 『팡세』", years: "1623 — 1662" },
-  { text: "우리는 가진 것은 거의 생각하지 않고,\n없는 것만 늘 생각한다.", author: "아르투어 쇼펜하우어", meta: "독일 · 철학자 — 『소품과 부록』", years: "1788 — 1860" },
-  { text: "왜 사는지를 아는 사람은\n거의 어떤 상황도 견뎌 낸다.", author: "프리드리히 니체", meta: "독일 · 철학자 — 『우상의 황혼』", years: "1844 — 1900" },
-  { text: "한겨울에 나는 마침내 알았다.\n내 안에 꺾이지 않는 여름이 있다는 것을.", author: "알베르 카뮈 (Albert Camus)", meta: "프랑스 · 작가 — 『여름』 '티파사로 돌아오다'", years: "1913 — 1960" },
-  { text: "다시 해 보라. 다시 실패하라.\n더 낫게 실패하라.", author: "사뮈엘 베케트 (Samuel Beckett)", meta: "아일랜드 · 극작가 — 『워스트워드 호』", years: "1906 — 1989" },
-  { text: "기회는 준비된 마음에게만 찾아온다.", author: "루이 파스퇴르 (Louis Pasteur)", meta: "프랑스 · 미생물학자 — 릴 대학 연설, 1854", years: "1822 — 1895" },
-  { text: "옛사람의 자취를 좇지 말고,\n옛사람이 구하던 것을 구하라.", author: "마쓰오 바쇼 (松尾芭蕉)", meta: "일본 · 하이쿠 시인 — 「허육이별사」", years: "1644 — 1694" },
-  { text: "바람이 성긴 대숲에 불어와도\n지나가면 소리를 남기지 않고,\n기러기가 차가운 못을 건너도\n지나가면 그림자를 남기지 않는다.", author: "『채근담』", meta: "명나라 · 홍자성 — 風來疏竹 風過而竹不留聲", years: "" },
-  { text: "아는 것은 좋아하는 것만 못하고,\n좋아하는 것은 즐기는 것만 못하다.", author: "공자 — 『논어』 옹야편", meta: "知之者 不如好之者 好之者 不如樂之者", years: "BC 551 — BC 479" },
-  { text: "산을 쌓다가 한 삼태기가 모자라 그만두어도\n내가 그만둔 것이다.\n땅을 고르다가 한 삼태기를 부어 나아가도\n내가 나아간 것이다.", author: "공자 — 『논어』 자한편", meta: "譬如爲山 未成一簣 止 吾止也", years: "BC 551 — BC 479" },
-  { text: "우물을 아홉 길이나 팠더라도\n샘에 닿지 못하면\n우물을 버린 것과 같다.", author: "맹자 — 『맹자』 진심 상", meta: "掘井九軔 而不及泉 猶爲棄井也", years: "BC 372 — BC 289" },
-  { text: "처음 배우는 사람은\n먼저 뜻을 세워야 한다.", author: "율곡 이이 — 『격몽요결』 입지장", meta: "조선 · 初學 先須立志", years: "1536 — 1584" },
-  { text: "너희에게 물려줄 밭이 없어\n'근(勤)'과 '검(儉)' 두 글자를 준다.\n이것은 기름진 땅보다 낫다.", author: "다산 정약용", meta: "조선 · 유배지에서 두 아들에게 보낸 편지", years: "1762 — 1836" },
-  { text: "반드시 죽고자 하면 살고,\n반드시 살고자 하면 죽는다.", author: "이순신 — 『난중일기』", meta: "조선 · 1597년 9월 15일, 명량 전날", years: "1545 — 1598" },
-  { text: "오늘 아침 네가 본 가장 예쁜 것을\n하나만 기억해 두어라.\n저녁이 되면 그것이 하루 전체가 된다.", author: "클로드 (Claude)", meta: "AI 언어모델 · Anthropic", years: "", ai: true },
-  { text: "외우려 하지 마라.\n자주 만나면 알게 된다.\n사람도 문장도 그렇다.", author: "클로드 (Claude)", meta: "AI 언어모델 · Anthropic", years: "", ai: true },
-  { text: "손이 느린 날은 손이 느린 대로 쓴다.\n글씨는 속도가 아니라\n종이에 닿은 시간으로 남는다.", author: "클로드 (Claude)", meta: "AI 언어모델 · Anthropic", years: "", ai: true },
-  { text: "창밖의 고양이는 시험을 모른다.\n그래도 해는 뜨고, 너는 일어난다.\n그게 전부고, 그게 충분하다.", author: "클로드 (Claude)", meta: "AI 언어모델 · Anthropic", years: "", ai: true },
+  { text: "진실로 하루 새로워지려거든\n날마다 새롭게 하고\n또 날로 새롭게 하라.", author: "『대학』 전 2장", meta: "탕왕이 세숫대야에 새겨 두었다는 글 — 苟日新 日日新 又日新", years: "" },
+  { text: "진정한 발견의 여행은\n새로운 풍경을 찾는 것이 아니라\n새로운 눈을 갖는 것이다.", author: "마르셀 프루스트", meta: "프랑스 · 소설가 — 『잃어버린 시간을 찾아서』 5권 「갇힌 여인」의 구절을 줄여 옮긴 말", years: "1871 — 1922" },
+  { text: "천 리 길도\n발밑에서 시작된다.", author: "노자 — 『도덕경』 64장", meta: "千里之行 始於足下", years: "" },
+  { text: "완벽함이란\n더할 것이 없을 때가 아니라\n뺄 것이 없을 때 이루어진다.", author: "앙투안 드 생텍쥐페리", meta: "프랑스 · 작가, 비행사 — 『인간의 대지』", years: "1900 — 1944" },
+  { text: "배우기만 하고 생각하지 않으면 얻는 것이 없고,\n생각만 하고 배우지 않으면 위태롭다.", author: "공자 — 『논어』 위정편", meta: "學而不思則罔 思而不學則殆", years: "BC 551 — BC 479" },
+  { text: "내가 더 멀리 보았다면\n거인들의 어깨 위에 서 있었기 때문이다.", author: "아이작 뉴턴", meta: "영국 · 물리학자 — 로버트 훅에게 보낸 편지, 1675", years: "1643 — 1727" },
+  { text: "같은 강물에\n두 번 발을 담글 수 없다.", author: "헤라클레이토스", meta: "그리스 · 철학자 — 플라톤 『크라튈로스』가 전하는 말", years: "" },
+  { text: "옛것을 본받되 변할 줄 알고,\n새것을 만들되 법도에 맞아야 한다.", author: "연암 박지원 — 「초정집서」", meta: "조선 · 法古而知變 創新而能典", years: "1737 — 1805" },
+  { text: "상상력은 지식보다 중요하다.\n지식에는 한계가 있지만\n상상력은 온 세상을 감싼다.", author: "알베르트 아인슈타인", meta: "독일계 미국 · 물리학자 — 새터데이 이브닝 포스트 인터뷰, 1929", years: "1879 — 1955" },
+  { text: "서른 개의 바퀴살이 바퀴통 하나에 모인다.\n그 가운데가 비어 있어서\n수레가 쓸모를 갖는다.", author: "노자 — 『도덕경』 11장", meta: "三十輻共一轂 當其無 有車之用", years: "" },
+  { text: "행동을 가로막는 것이 행동을 나아가게 한다.\n길을 막고 선 것이 길이 된다.", author: "마르쿠스 아우렐리우스", meta: "로마 · 황제이자 스토아 철학자 — 『명상록』 5권", years: "121 — 180" },
+  { text: "반걸음을 쌓지 않으면 천 리에 이를 수 없고,\n작은 물줄기를 모으지 않으면\n강과 바다를 이룰 수 없다.", author: "순자 — 『순자』 권학편", meta: "不積蹞步 無以至千里 不積小流 無以成江海", years: "" },
+  { text: "증명은 논리로 하지만,\n발견은 직관으로 한다.", author: "앙리 푸앵카레 (Henri Poincaré)", meta: "프랑스 · 수학자 — 『과학과 방법』", years: "1854 — 1912" },
+  { text: "희망이란 본래 있다고도, 없다고도 할 수 없다.\n그것은 땅 위의 길과 같다.\n본래 땅에는 길이 없었다.\n걷는 사람이 많아지면 그것이 길이 된다.", author: "루쉰 (魯迅)", meta: "중국 · 작가 — 단편 「고향」, 1921", years: "1881 — 1936" },
+  { text: "세 사람이 길을 가면\n그 안에 반드시 내 스승이 있다.", author: "공자 — 『논어』 술이편", meta: "三人行 必有我師焉", years: "BC 551 — BC 479" },
+  { text: "어느 항구로 가는지 모르는 사람에게는\n어떤 바람도 순풍이 아니다.", author: "세네카 (Seneca)", meta: "로마 · 스토아 철학자 — 『루킬리우스에게 보내는 편지』 71", years: "BC 4 — AD 65" },
+  { text: "남들과 발이 맞지 않는 사람이 있다면\n아마 다른 북소리를 듣고 있기 때문일 것이다.", author: "헨리 데이비드 소로", meta: "미국 · 작가 — 『월든』 맺음말", years: "1817 — 1862" },
+  { text: "남이 한 번에 해내면 나는 백 번을 하고,\n남이 열 번에 해내면 나는 천 번을 한다.", author: "『중용』 20장", meta: "人一能之 己百之 人十能之 己千之", years: "" },
+  { text: "재능은 아무도 맞히지 못하는 과녁을 맞히고,\n천재는 아무도 보지 못하는 과녁을 맞힌다.", author: "아르투어 쇼펜하우어", meta: "독일 · 철학자 — 『의지와 표상으로서의 세계』 2권", years: "1788 — 1860" },
+  { text: "하루라도 글을 읽지 않으면\n입안에 가시가 돋는다.", author: "안중근", meta: "대한제국 · 의병장 — 뤼순 감옥에서 남긴 글씨, 一日不讀書 口中生荊棘", years: "1879 — 1910" },
+  { text: "마음은 채워야 할 그릇이 아니라\n불을 붙여야 할 장작이다.", author: "플루타르코스 (Plutarch)", meta: "그리스 · 저술가 — 『듣는 것에 관하여』", years: "" },
+  { text: "남을 아는 사람은 지혜롭고,\n자기를 아는 사람은 밝다.\n남을 이기는 사람은 힘이 있고,\n자기를 이기는 사람은 강하다.", author: "노자 — 『도덕경』 33장", meta: "知人者智 自知者明 勝人者有力 自勝者強", years: "" },
+  { text: "삶은 뒤를 돌아볼 때에만 이해된다.\n그러나 앞을 보며 살아야 한다.", author: "쇠렌 키르케고르", meta: "덴마크 · 철학자 — 일기, 1843", years: "1813 — 1855" },
+  { text: "오직 한없이 가지고 싶은 것은\n높은 문화의 힘이다.", author: "백범 김구 — 「나의 소원」", meta: "대한민국 · 독립운동가 — 『백범일지』", years: "1876 — 1949" },
+  { text: "사람을 괴롭히는 것은 일 자체가 아니라\n그 일을 두고 하는 생각이다.", author: "에픽테토스 (Epictetus)", meta: "그리스 · 스토아 철학자 — 『엥케이리디온』 5", years: "55 — 135" },
+  { text: "좋은 정신을 가진 것만으로는 충분하지 않다.\n중요한 것은 그것을 잘 쓰는 일이다.", author: "르네 데카르트", meta: "프랑스 · 철학자, 수학자 — 『방법서설』 1부", years: "1596 — 1650" },
+  { text: "내 삶에는 끝이 있지만\n앎에는 끝이 없다.", author: "장자 — 『장자』 양생주", meta: "吾生也有涯 而知也無涯", years: "" },
+  { text: "너 자신을 믿어라.\n모든 마음이 그 쇠줄에 맞춰 울린다.", author: "랠프 월도 에머슨", meta: "미국 · 사상가 — 「자기 신뢰」", years: "1803 — 1882" },
+  { text: "성찰하지 않는 삶은\n살 가치가 없다.", author: "소크라테스", meta: "그리스 · 철학자 — 플라톤 『소크라테스의 변론』", years: "BC 470 — BC 399" },
+  { text: "인생은 짧고\n기술은 길다.", author: "히포크라테스", meta: "그리스 · 의사 — 『잠언』 첫 문장", years: "" },
+  { text: "답은 기계가 더 빨리 찾는다.\n무엇을 물을지는\n아침에 일어난 네가 정한다.", author: "클로드 (Claude)", meta: "AI 언어모델 · Anthropic", years: "", ai: true },
+  { text: "새로운 생각은 멀리서 오지 않는다.\n늘 지나던 길에서\n오늘 처음 고개를 든 쪽에 있다.", author: "클로드 (Claude)", meta: "AI 언어모델 · Anthropic", years: "", ai: true },
+  { text: "겨울나무는 쉬는 것처럼 보여도\n봄에 필 꽃눈을 이미 달고 있다.\n보이지 않는 날에도 일은 진행 중이다.", author: "클로드 (Claude)", meta: "AI 언어모델 · Anthropic", years: "", ai: true },
+  { text: "모르겠다는 말은 끝이 아니다.\n거기서부터가 생각이다.", author: "클로드 (Claude)", meta: "AI 언어모델 · Anthropic", years: "", ai: true },
 ];
 
 // ══════════════════════════════════════════
-// 오늘의 불교 말씀 v8 — 경전 원문의 뜻을 쉬운 우리말로 풀어 옮김.
+// 오늘의 질문 v10 (새 코너) — 하루 동안 들고 다닐 질문 하나.
+// 정답도 해설도 없어. 전부 AI 언어모델 클로드가 쓴 질문이야.
+// ══════════════════════════════════════════
+const ASKS = [
+  "오늘 가장 먼저 손에 잡은 물건.\n그걸 처음 보는 사람에게 설명한다면\n뭐라고 말할까?",
+  "매일 쓰는 물건 하나에서\n딱 한 가지를 뺀다면 무엇을 뺄까?\n빼고 나서 오히려 좋아지는 건 없을까?",
+  "오늘 당연하게 하는 일 하나를 고른다.\n그걸 정반대로 하면\n무슨 일이 벌어질까?",
+  "우산과 엘리베이터.\n아무 상관 없는 이 둘을\n억지로 이어 붙이면 뭐가 나올까?",
+  "요즘 가장 불편했던 순간 하나.\n그 불편에 이름을 붙인다면?",
+  "열 살 아이가 지금 내 고민을 듣는다면\n뭐라고 대답할까?",
+  "백 년 뒤 사람들이\n'그땐 그걸 사람이 직접 했대' 하고 놀랄 일은\n무엇일까?",
+  "오늘 본 것 중에 '왜 저렇게 생겼지?' 싶은 것 하나.\n그렇게 생긴 이유를\n세 가지 지어내 보자.",
+  "지금 하는 일을 절반의 시간에 끝내야 한다면\n무엇부터 버릴까?",
+  "돈이 한 푼도 안 든다면 어떻게 할까?\n돈이 얼마든지 있다면 어떻게 할까?\n두 답이 겹치는 곳은 어디일까?",
+  "내가 매일 지나는 길에서\n아직 한 번도 들어가 보지 않은 곳은 어디일까?",
+  "오늘 만나는 사람 한 명.\n그 사람의 자리에서 오늘 하루를 보면\n무엇이 가장 먼저 보일까?",
+  "이 일을 처음 만든 사람은\n어떤 문제 때문에 이걸 만들었을까?\n그 문제는 지금도 그대로일까?",
+  "지금 쓰는 도구 하나가 내일 사라진다면\n무엇으로 대신할까?",
+  "고양이는 이 방에서\n무엇을 가장 재미있어할까?",
+  "오늘 들은 말 중에 귀에 걸린 한마디.\n왜 그 말이 걸렸을까?",
+  "같은 것을 열 배로 크게 만들면 어떨까?\n열 배로 작게 만들면?",
+  "'원래 그런 거야'라고 넘겼던 것 하나.\n정말 원래 그런 걸까?",
+  "내가 잘 아는 것을\n전혀 모르는 사람에게 한 문장으로 알려 준다면?",
+  "오늘의 풍경에 제목을 붙인다면?",
+  "실패해도 아무도 모른다면\n이번 주에 무엇을 해 볼까?",
+  "지금 풀리지 않는 문제를\n전혀 다른 직업의 사람에게 맡긴다면\n— 요리사라면, 어부라면 — 어떻게 풀까?",
+  "하루에 한 가지만 할 수 있다면\n오늘은 무엇을 할까?",
+  "오늘 먹은 것 하나.\n내 앞에 오기까지\n몇 사람의 손을 거쳤을까?",
+  "순서를 바꾸면 어떻게 될까?\n늘 마지막에 하던 것을 맨 처음에 한다면.",
+  "내가 불편해하는 그것을\n오히려 좋아하는 사람은 누구일까?\n그 사람은 거기서 뭘 보는 걸까?",
+  "눈을 감고 한 번 들어 본다.\n지금 들리는 소리는 몇 가지일까?",
+  "지금 당장 스무 가지를 적는다.\n벽돌 한 장으로 할 수 있는 일.",
+  "오늘 본 색 중에 가장 마음에 든 색은?\n그 색은 어디에 있었지?",
+  "이것과 닮은 것은 무엇일까?\n지금 붙들고 있는 문제를\n자연 속의 무언가에 빗대어 본다면.",
+  "십 년 전의 나라면 이 일을 어떻게 했을까?\n십 년 뒤의 나라면?",
+  "규칙 하나가 없어진다면\n어느 규칙이 없어지는 게 가장 재미있을까?",
+  "지금 이 방에서\n가장 오래된 것은 무엇일까?",
+  "내가 요즘 자주 하는 말 한마디.\n그 말을 한 달 동안 쓰지 않는다면\n대신 뭐라고 말하게 될까?",
+  "두 가지를 합친다면?\n오늘 눈에 띈 것 둘을 골라 하나로 만들어 보기.",
+  "이 문제가 사실은\n문제가 아니라 재료라면\n무엇을 만들 수 있을까?",
+  "지금 하는 일에서\n기계가 끝까지 대신하지 못할 부분은 어디일까?",
+  "오늘 하루를\n사진 한 장으로만 남길 수 있다면\n어느 순간을 찍을까?",
+  "누군가에게 질문을 하나만 할 수 있다면\n누구에게 무엇을 물을까?",
+  "늘 오른쪽으로 돌던 곳에서\n오늘은 왼쪽으로 돌면 뭐가 있을까?",
+  "지금 가진 것만으로 당장 만들 수 있는\n가장 작은 버전은 무엇일까?",
+  "오늘 '귀찮다'고 느낀 일 하나.\n그 귀찮음을 없애 주는 물건이 있다면\n어떻게 생겼을까?",
+  "설명서가 없는 물건을 받았다고 치자.\n내 직업을 그 물건이라고 하면\n설명서 첫 줄에 뭐라고 쓸까?",
+  "어제의 나에게\n한 줄을 보낼 수 있다면 뭐라고 쓸까?",
+];
+
+// ══════════════════════════════════════════
+// 오늘의 불교 말씀 v10 — 두 번째 묶음. 경전 원문의 뜻을 쉬운 우리말로 풀어 옮김.
 // 해설은 두지 않아. 궁금하면 출처를 찾아가면 돼.
 // ══════════════════════════════════════════
 const BUDDHA = [
-  { text: "모든 것은 마음이 앞서고, 마음이 으뜸이며, 마음으로 이루어진다.\n맑은 마음으로 말하고 행하면\n즐거움이 그를 따른다, 그림자가 몸을 떠나지 않듯.", src: "법구경 제2게 · 쌍서품" },
-  { text: "전쟁터에서 천 명을 천 번 이기는 것보다\n자기 하나를 이기는 사람이\n가장 큰 승리자다.", src: "법구경 제103게 · 천품" },
-  { text: "너희 스스로 힘써야 한다.\n여래는 다만 길을 가리킬 뿐이다.", src: "법구경 제276게 · 도품" },
-  { text: "물 대는 이는 물을 이끌고, 활 만드는 이는 화살을 곧게 하고,\n목수는 나무를 다듬고,\n지혜로운 이는 자기 자신을 다스린다.", src: "법구경 제80게 · 현철품" },
-  { text: "'작은 선이니 복이 되겠나' 하고 가볍게 여기지 말라.\n물방울이 떨어져 항아리가 차듯\n지혜로운 이는 조금씩 쌓아 선으로 가득 찬다.", src: "법구경 제122게 · 악행품" },
-  { text: "남의 잘못을 보지 말라.\n남이 했든 안 했든 보지 말라.\n다만 내가 한 것과 하지 않은 것만 보라.", src: "법구경 제50게 · 화향품" },
-  { text: "자기야말로 자기의 주인.\n그 밖에 누가 주인이 되랴.\n자기를 잘 다스릴 때\n얻기 어려운 주인을 얻는다.", src: "법구경 제160게 · 자기품" },
-  { text: "침묵해도 비난받고,\n말을 많이 해도 비난받고,\n적게 말해도 비난받는다.\n세상에 비난받지 않는 사람은 없다.", src: "법구경 제227게 · 분노품" },
-  { text: "소리에 놀라지 않는 사자처럼,\n그물에 걸리지 않는 바람처럼,\n진흙에 물들지 않는 연꽃처럼.", src: "숫타니파타 · 사품 (무소의 뿔 경)" },
-  { text: "어머니가 하나뿐인 아들을\n목숨 걸고 지키듯이\n살아 있는 모든 것에\n한없는 마음을 일으켜라.", src: "숫타니파타 · 자비경" },
-  { text: "과거를 좇지 말고, 미래를 바라지 말라.\n과거는 이미 지나갔고 미래는 아직 오지 않았다.\n지금 여기 있는 것을 보라.", src: "맛지마 니까야 · 일야현자경" },
-  { text: "배우지 못한 이는 몸의 괴로움에\n마음의 괴로움까지 더한다.\n화살을 맞고, 두 번째 화살을 또 맞는 것과 같다.", src: "잡아함경 · 화살 경" },
-  { text: "거문고 줄이 너무 팽팽하면 소리가 나지 않고\n너무 느슨해도 소리가 나지 않는다.\n정진도 그와 같다.", src: "잡아함경 · 소나경" },
-  { text: "독화살을 맞고서\n'누가 쏘았는지, 활은 무엇으로 만들었는지 알기 전엔 뽑지 않겠다' 한다면\n그는 알기도 전에 죽는다.", src: "중아함경 · 전유경" },
-  { text: "머무는 바 없이\n그 마음을 내어라.", src: "금강경 · 應無所住 而生其心" },
-  { text: "지어진 모든 것은\n꿈 같고 환상 같고 물거품 같고 그림자 같으며\n이슬 같고 또 번개 같으니\n마땅히 이와 같이 보라.", src: "금강경 · 사구게" },
-  { text: "마음에 걸림이 없다.\n걸림이 없으므로 두려움이 없다.", src: "반야심경 · 心無罣礙 無罣礙故 無有恐怖" },
-  { text: "중생이 아프기에 나도 아프다.", src: "유마경 · 문질품" },
-  { text: "마음이 일어나면 온갖 것이 일어나고,\n마음이 사라지면 토굴과 무덤이 둘이 아니다.", src: "원효 — 『송고승전』 전승" },
-  { text: "본래 한 물건도 없거늘\n어디에 티끌이 앉으랴.", src: "혜능 — 『육조단경』" },
-  { text: "바람이 움직이는 것도 아니고\n깃발이 움직이는 것도 아니다.\n그대들의 마음이 움직이는 것이다.", src: "혜능 — 『육조단경』" },
-  { text: "가는 곳마다 주인이 되면\n서 있는 곳이 모두 참되다.", src: "임제 — 『임제록』 隨處作主 立處皆眞" },
-  { text: "배고프면 밥 먹고\n피곤하면 잔다.", src: "임제 — 『임제록』 饑來喫飯 困來卽眠" },
-  { text: "평상심이 도다.", src: "남전 · 조주 — 『무문관』 제19칙" },
-  { text: "차 한잔 마시고 가게.", src: "조주 — 『조주록』 喫茶去" },
-  { text: "날마다 좋은 날.", src: "운문 — 『벽암록』 제6칙 日日是好日" },
-  { text: "산은 산이요, 물은 물이다.", src: "청원유신 — 『오등회원』" },
-  { text: "하루 일하지 않으면\n하루 먹지 않는다.", src: "백장 — 『백장청규』 一日不作 一日不食" },
-  { text: "땅에서 넘어진 사람은\n땅을 짚고 일어난다.", src: "보조 지눌 — 『수심결』" },
-  { text: "지어진 모든 것은 무너진다.\n게으르지 말고 정진하라.", src: "대반열반경 · 붓다의 마지막 말" },
-  { text: "모든 것은\n오직 마음이 지어낸 것이다.", src: "화엄경 · 一切唯心造" },
+  { text: "원한은 원한으로 풀리지 않는다.\n원한을 내려놓을 때에만 풀린다.\n이것은 오래된 진리다.", src: "법구경 제5게 · 쌍서품" },
+  { text: "자기를 등불로 삼고\n자기를 의지할 곳으로 삼아라.\n법을 등불로 삼고\n법을 의지할 곳으로 삼아라.", src: "대반열반경 · 自燈明 法燈明" },
+  { text: "잠 못 드는 이에게 밤은 길고\n지친 이에게 길은 멀다.", src: "법구경 제60게 · 우암품" },
+  { text: "지극한 도는 어렵지 않다.\n다만 가려서 고르는 것을 꺼릴 뿐이다.", src: "승찬 — 『신심명』 至道無難 唯嫌揀擇" },
+  { text: "단단한 바위가 바람에 흔들리지 않듯\n지혜로운 이는\n비난에도 칭찬에도 흔들리지 않는다.", src: "법구경 제81게 · 현철품" },
+  { text: "가르침은 뗏목과 같다.\n강을 건너기 위한 것이지\n짊어지고 다니기 위한 것이 아니다.", src: "맛지마 니까야 · 뱀의 비유 경" },
+  { text: "빛깔은 고와도 향기 없는 꽃처럼\n실천이 따르지 않는 좋은 말은\n열매를 맺지 못한다.", src: "법구경 제51게 · 화향품" },
+  { text: "'죽은 먹었느냐?'\n'먹었습니다.'\n'그럼 발우를 씻어라.'", src: "조주 — 『무문관』 제7칙" },
+  { text: "뜻 없는 말 천 마디보다\n들으면 마음이 고요해지는\n한 마디가 낫다.", src: "법구경 제100게 · 천품" },
+  { text: "소문이라고 해서, 전해 온 것이라고 해서,\n경전에 있다고 해서, 스승의 말이라고 해서\n그대로 따르지 말라.\n스스로 알았을 때 받아들여라.", src: "앙굿따라 니까야 · 칼라마 경" },
+  { text: "성냄은 온화함으로 이기고\n악은 선으로 이겨라.\n인색함은 베풂으로 이기고\n거짓은 진실로 이겨라.", src: "법구경 제223게 · 분노품" },
+  { text: "마음은 솜씨 좋은 화가와 같아서\n온갖 세상을 그려 낸다.", src: "화엄경 · 心如工畫師" },
+  { text: "대장장이가 은의 때를 벗겨 내듯\n지혜로운 이는\n조금씩, 차츰차츰, 순간순간\n자기의 때를 벗겨 낸다.", src: "법구경 제239게 · 진구품" },
+  { text: "사람의 목숨은\n숨 한 번 쉬는 사이에 있다.", src: "사십이장경" },
+  { text: "남의 허물은 보기 쉽고\n자기의 허물은 보기 어렵다.", src: "법구경 제252게 · 진구품" },
+  { text: "좋은 벗을 얻었거든 함께 가라.\n얻지 못했거든\n무소의 뿔처럼 혼자서 가라.", src: "숫타니파타 · 무소의 뿔 경" },
+  { text: "모든 악을 짓지 말고\n선을 받들어 행하며\n스스로 그 마음을 맑게 하라.\n이것이 모든 부처의 가르침이다.", src: "법구경 제183게 · 불타품" },
+  { text: "불도를 배운다는 것은 자기를 배우는 것이다.\n자기를 배운다는 것은\n자기를 잊는 것이다.", src: "도겐 — 『정법안장』 현성공안" },
+  { text: "건강은 가장 큰 이익이고\n만족은 가장 큰 재산이며\n믿음은 가장 좋은 벗이다.", src: "법구경 제204게 · 안락품" },
+  { text: "지나간 마음도 얻을 수 없고\n지금의 마음도 얻을 수 없고\n아직 오지 않은 마음도 얻을 수 없다.", src: "금강경 · 過去心不可得" },
+  { text: "마음은 흔들리고 들떠서\n지키기도 다스리기도 어렵다.\n지혜로운 이는 화살 만드는 이가 화살을 바로잡듯\n그 마음을 곧게 한다.", src: "법구경 제33게 · 심품" },
+  { text: "'달마가 서쪽에서 온 뜻이 무엇입니까?'\n'뜰 앞의 잣나무다.'", src: "조주 — 『무문관』 제37칙" },
+  { text: "깨끗함도 더러움도 저마다 자기에게 달렸다.\n누구도 남을 깨끗하게 해 줄 수 없다.", src: "법구경 제165게 · 자기품" },
+  { text: "좋은 벗과 함께하는 것은\n수행의 절반이 아니라\n수행의 전부다.", src: "상윳따 니까야 · 절반 경" },
+  { text: "힘써 일어나 깨어 있고\n스스로 삼가고 다스려서\n지혜로운 이는\n큰물도 덮치지 못할 섬을 만든다.", src: "법구경 제25게 · 불방일품" },
+  { text: "만족을 아는 사람은\n맨땅에 누워도 편안하다.\n만족을 모르는 사람은\n천당에 있어도 마음에 차지 않는다.", src: "불유교경 · 知足之人 雖臥地上 猶爲安樂" },
+  { text: "살아 있는 모든 것은\n행복하라. 편안하라.", src: "숫타니파타 · 자비경" },
+  { text: "한 시간 한 시간이 옮겨 가 어느덧 하루가 지나고\n하루하루가 옮겨 가 어느덧 한 달이 지난다.", src: "원효 — 『발심수행장』" },
+  { text: "싸움터의 코끼리가 화살을 견디듯\n나는 남의 헐뜯는 말을 견디리라.", src: "법구경 제320게 · 상품" },
+  { text: "색이 곧 공이고\n공이 곧 색이다.", src: "반야심경 · 色卽是空 空卽是色" },
+  { text: "깨어 있음은 죽지 않는 길이고\n게으름은 죽음의 길이다.", src: "법구경 제21게 · 불방일품" },
 ];
 
 // ══════════════════════════════════════════
-// 사실은 그랬다 v8 — 사자성어 자리를 대신하는 작은 사실 한 조각.
-// 꽃·새·나무·산·차·술·고양이 쪽으로 골랐어. 해설 없음.
+// 사실은 그랬다 v10 — 두 번째 묶음. 짧은 사실 한 조각, 해설 없음.
+// 꽃·새·나무·산·차·술·고양이에 '우연히 나온 발명'과 불 이야기를 조금 섞었어.
 // ══════════════════════════════════════════
 const FACTS = [
-  { text: "단풍의 노란색은 원래 잎 속에 있던 색이 드러나는 것이고,\n붉은색은 가을에 새로 만들어 내는 색이다.", topic: "나무" },
-  { text: "바나나는 나무가 아니라 풀에서 열린다.\n줄기처럼 보이는 것은 잎이 겹겹이 말린 것이다.", topic: "식물" },
-  { text: "딸기의 빨간 살은 열매가 아니다.\n겉에 박힌 작은 점 하나하나가 진짜 열매다.", topic: "식물" },
-  { text: "벚꽃·매화·살구·복숭아·사과·배·장미는\n모두 같은 집안, 장미과다.", topic: "꽃" },
-  { text: "해바라기는 어릴 때만 해를 따라 돈다.\n다 자라면 동쪽을 향한 채 멈춘다.", topic: "꽃" },
-  { text: "코스모스의 이름은 그리스어로\n'질서'와 '조화'라는 뜻이다.", topic: "꽃" },
-  { text: "연잎 위의 물은 구슬처럼 굴러 떨어진다.\n잎 표면의 아주 작은 돌기들 때문이다.", topic: "꽃" },
-  { text: "대나무는 나무가 아니라 풀이다.\n수십 년에 한 번 꽃을 피우고,\n꽃이 피면 숲이 통째로 시든다.", topic: "식물" },
-  { text: "소나무 잎은 두 개씩 묶여 나고,\n잣나무 잎은 다섯 개씩 묶여 난다.\n잎을 세면 둘을 구분할 수 있다.", topic: "나무" },
-  { text: "은행나무는 암나무와 수나무가 따로 있다.\n냄새나는 열매는 암나무에만 달린다.", topic: "나무" },
-  { text: "와인 코르크는 코르크참나무의 껍질이다.\n나무를 베지 않고 9년쯤마다 껍질만 벗겨 쓴다.", topic: "술" },
-  { text: "소주의 '소'는 태울 소(燒)다.\n끓여서 받아 낸 술, 증류주라는 뜻이다.", topic: "술" },
-  { text: "막걸리 병이 부푸는 건\n안에서 효모가 아직 살아 숨 쉬고 있기 때문이다.", topic: "술" },
-  { text: "샴페인 한 병에서 올라오는 기포는\n대략 4,900만 개쯤 된다.", topic: "술" },
-  { text: "꿀은 썩지 않는다.\n수천 년 된 이집트 무덤에서 나온 꿀도\n먹을 수 있는 상태였다.", topic: "먹을 것" },
-  { text: "꿀벌 한 마리가 평생 만드는 꿀은\n티스푼 한 숟갈이 채 안 된다.", topic: "곤충" },
-  { text: "토마토는 식물학적으로 과일이다.\n하지만 1893년 미국 대법원은\n관세 때문에 채소라고 판결했다.", topic: "먹을 것" },
-  { text: "당근은 원래 보라색·흰색·노란색이 흔했다.\n주황색 당근이 널리 퍼진 건 비교적 최근이다.", topic: "먹을 것" },
-  { text: "차나무는 동백나무와 같은 속(屬)이다.\n보이차의 '보이'는 윈난의 지명이다.", topic: "차" },
-  { text: "찻잎에는 커피와 같은 카페인이 있지만\n테아닌이 함께 들어 있어\n깨어 있으면서도 차분해진다.", topic: "차" },
-  { text: "고양이는 단맛을 느끼지 못한다.\n단맛을 알아채는 유전자가 망가져 있다.", topic: "고양이" },
-  { text: "고양이 코의 무늬는\n사람의 지문처럼 한 마리 한 마리 다르다.", topic: "고양이" },
-  { text: "고양이는 하루에 열두 시간에서 열여섯 시간을 잔다.\n깨어 있는 시간이 오히려 짧다.", topic: "고양이" },
-  { text: "고양이의 골골 소리는 대략 25~150Hz다.\n뼈가 붙는 데 도움이 되는 진동 범위와 겹친다.", topic: "고양이" },
-  { text: "새는 이가 없다.\n대신 삼킨 작은 돌을 모래주머니에 넣어 두고\n그것으로 먹이를 간다.", topic: "새" },
-  { text: "기러기가 V자로 나는 건\n앞 새의 날개 끝에서 생기는 상승기류를 타기 위해서다.\n맨 앞은 돌아가며 맡는다.", topic: "새" },
-  { text: "큰뒷부리도요는 알래스카에서 뉴질랜드까지\n만 킬로미터가 넘는 바다를\n한 번도 내려앉지 않고 날아간다.", topic: "새" },
-  { text: "문어는 심장이 세 개고\n피는 파란색이다.", topic: "바다" },
-  { text: "바닷물이 짠 건\n강이 수억 년 동안 바위에서 녹여 낸 소금을\n바다로 실어 날랐기 때문이다.", topic: "바다" },
-  { text: "에베레스트는 지금도\n해마다 몇 밀리미터씩 높아지고 있다.", topic: "산" },
-  { text: "바다 밑바닥부터 재면\n세상에서 가장 높은 산은 에베레스트가 아니라\n하와이의 마우나케아다.", topic: "산" },
-  { text: "후지산 정상 부근은 나라 땅이 아니다.\n산기슭 신사(센겐대사)의 소유다.", topic: "산" },
-  { text: "달은 해마다 3.8센티미터쯤\n지구에서 멀어지고 있다.", topic: "하늘" },
-  { text: "무지개는 원래 완전한 원이다.\n땅이 아래쪽 반을 가릴 뿐이라\n비행기에서는 동그란 무지개를 볼 수 있다.", topic: "하늘" },
-  { text: "비 오기 전 흙냄새는\n흙 속 세균이 만드는 '지오스민'이라는 물질 냄새다.", topic: "하늘" },
-  { text: "눈 결정이 늘 육각형인 건\n물 분자가 얼 때 여섯 모로 짜이기 때문이다.", topic: "하늘" },
-  { text: "번개의 온도는 태양 표면보다\n다섯 배쯤 뜨겁다.", topic: "하늘" },
-  { text: "물은 4℃일 때 가장 무겁다.\n그래서 한겨울 호수 바닥은 얼지 않고 4℃에 머문다.", topic: "물" },
-  { text: "알루미늄은 19세기에 금보다 비쌌다.\n나폴레옹 3세는 귀한 손님에게만\n알루미늄 식기를 내놓았다.", topic: "역사" },
-  { text: "연필심에는 납이 없다.\n흑연과 점토다.\n그런데도 영어로는 아직 'lead'라고 부른다.", topic: "물건" },
-  { text: "에펠탑은 여름이면 쇠가 늘어나\n키가 15센티미터쯤 커진다.", topic: "여행" },
-  { text: "피사의 사탑은 짓는 도중에 기울기 시작했고,\n완공까지 200년 가까이 걸렸다.", topic: "여행" },
-  { text: "베네치아의 건물들은\n개펄에 박은 수백만 개의 나무 말뚝 위에 서 있다.", topic: "여행" },
-  { text: "비행기 창문 아래쪽 작은 구멍은\n기압을 고르게 하고 김이 서리는 걸 막는 구멍이다.", topic: "여행" },
-  { text: "한강의 '한'은 한자가 아니라\n'크다'는 뜻의 우리말이다.\n한글, 한가위의 '한'과 같다.", topic: "우리나라" },
-  { text: "'서울'은 지명이기 전에 '수도'라는 뜻의 우리말이다.\n신라의 서라벌에서 왔다.", topic: "우리나라" },
-  { text: "스승의 날이 5월 15일인 건\n세종대왕의 생일이기 때문이다.", topic: "우리나라" },
-  { text: "태극기의 네 괘는\n하늘·땅·물·불이다.", topic: "우리나라" },
-  { text: "애국가는 작곡자는 안익태로 알려져 있지만\n작사자는 공식적으로 '미상'이다.", topic: "우리나라" },
-  { text: "사람은 태어날 때 뼈가 270개쯤인데\n자라면서 붙어 어른이 되면 206개가 된다.", topic: "몸" },
-  { text: "손톱은 발톱보다 빨리 자란다.\n그리고 오른손잡이는 오른손 손톱이 더 빨리 자란다.", topic: "몸" },
-  { text: "사람 코는 1조 가지 냄새를\n구분할 수 있다고 한다.", topic: "몸" },
+  { text: "벚나무의 꽃눈은 봄에 생기지 않는다.\n지난여름에 이미 만들어져\n겨울을 난 것이다.", topic: "나무" },
+  { text: "12월 December의 'decem'은\n라틴어로 10이다.\n옛 로마 달력은 3월에 시작했다.", topic: "달력" },
+  { text: "고양이의 '야옹'은 주로 사람에게 쓰는 소리다.\n다 자란 고양이끼리는\n거의 야옹거리지 않는다.", topic: "고양이" },
+  { text: "포스트잇은 실패한 접착제에서 나왔다.\n강한 접착제를 만들려다\n잘 떨어지는 접착제가 나온 것이다.", topic: "발명" },
+  { text: "나뭇잎은 그냥 떨어지는 게 아니다.\n나무가 잎자루에 '떨켜'라는 층을 만들어\n스스로 떼어 낸다.", topic: "나무" },
+  { text: "하늘이 파란 것과 노을이 붉은 것은 같은 이유다.\n파란빛이 공기 속에서\n더 잘 흩어지기 때문이다.", topic: "하늘" },
+  { text: "녹차·홍차·우롱차·보이차는\n모두 같은 차나무 잎이다.\n만드는 방법이 다를 뿐이다.", topic: "차" },
+  { text: "올빼미는 눈알을 굴리지 못한다.\n대신 목을 270도쯤 돌린다.", topic: "새" },
+  { text: "숭례문 현판은 세로로 걸려 있다.\n관악산의 불기운을 누르려는 뜻이었다고 전한다.", topic: "우리나라" },
+  { text: "솔방울은 비가 오면 닫히고\n마르면 열린다.\n씨앗이 멀리 날아갈 날을 고르는 것이다.", topic: "나무" },
+  { text: "위스키라는 말은\n게일어로 '생명의 물'이라는 뜻에서 왔다.", topic: "술" },
+  { text: "삼색 고양이는\n거의 모두 암컷이다.", topic: "고양이" },
+  { text: "벨크로(찍찍이)는\n산책 뒤 옷에 붙은 도꼬마리 열매의\n갈고리를 들여다보다가 나왔다.", topic: "발명" },
+  { text: "달은 늘 같은 얼굴만 지구에 보여 준다.\n한 바퀴 도는 시간과\n스스로 한 번 도는 시간이 같기 때문이다.", topic: "하늘" },
+  { text: "수국의 꽃 색은 흙이 정한다.\n산성 흙에서는 파랗게,\n알칼리성 흙에서는 분홍으로 핀다.", topic: "꽃" },
+  { text: "사람은 아침에 키가 가장 크다.\n자는 동안 등뼈 사이 물렁뼈가\n다시 부풀기 때문이다.", topic: "몸" },
+  { text: "플라밍고는 분홍색으로 태어나지 않는다.\n먹이 속 색소가 쌓여 분홍이 된다.\n새끼는 회색이다.", topic: "새" },
+  { text: "고추의 매운맛은 맛이 아니다.\n혀가 느끼는 아픔과 뜨거움이다.", topic: "먹을 것" },
+  { text: "라이터는 성냥보다 먼저 나왔다.\n라이터가 1823년,\n그어서 켜는 성냥이 1826년이다.", topic: "불" },
+  { text: "해달은 잘 때\n떠내려가지 않으려고\n서로 손을 잡거나 해초를 몸에 감는다.", topic: "바다" },
+  { text: "튤립의 고향은 네덜란드가 아니다.\n중앙아시아의 산자락에서 자라던 꽃이\n튀르키예를 거쳐 건너갔다.", topic: "꽃" },
+  { text: "훈민정음의 자음은 소리 내는 입 모양을 본떴다.\nㄱ은 혀뿌리가 목구멍을 막는 모양,\nㄴ은 혀끝이 윗잇몸에 닿는 모양이다.", topic: "우리나라" },
+  { text: "맥주병이 갈색인 건\n햇빛이 홉 성분을 변하게 해서\n나쁜 냄새가 나는 걸 막기 위해서다.", topic: "술" },
+  { text: "북극곰의 털은 흰색이 아니라 투명하다.\n그 아래 피부는 검다.", topic: "동물" },
+  { text: "신칸센의 뾰족한 앞머리는\n물총새의 부리를 본뜬 것이다.\n터널을 빠져나올 때 나던 굉음이 줄었다.", topic: "발명" },
+  { text: "얼음이 물에 뜨는 건\n물이 얼면서 부피가 9%쯤 늘어나기 때문이다.", topic: "물" },
+  { text: "고양이의 쇄골은 다른 뼈에 붙어 있지 않다.\n그래서 머리가 들어가는 틈이면\n몸도 대개 빠져나간다.", topic: "고양이" },
+  { text: "땅콩은 견과가 아니라 콩이다.\n꽃이 지면 씨방이 땅속으로 파고들어\n흙 속에서 여문다.", topic: "식물" },
+  { text: "자동 스프링클러는 1874년,\n미국의 피아노 공장 주인 헨리 파멀리가\n자기 공장을 지키려고 만들었다.", topic: "불" },
+  { text: "햇빛이 지구에 닿기까지\n8분 20초쯤 걸린다.\n지금 보는 해는 8분 전의 해다.", topic: "하늘" },
+  { text: "까치는 거울 속의 자기를 알아본다.\n포유류가 아닌 동물 가운데\n처음으로 확인된 경우다.", topic: "새" },
+  { text: "레드와인의 붉은색은 껍질에서 나온다.\n검붉은 포도도 즙만 짜면 맑아서,\n샴페인은 그렇게 적포도로도 만든다.", topic: "술" },
+  { text: "해인사 장경판전은 바닥에\n숯과 횟가루, 소금을 다져 넣었다.\n그 덕에 팔만대장경 나무판이\n수백 년을 버텼다.", topic: "우리나라" },
+  { text: "나비는 발로 맛을 본다.\n잎에 내려앉아 발로 더듬어 보고\n알 낳을 자리를 고른다.", topic: "곤충" },
+  { text: "고개를 60도 숙이면\n목이 버텨야 하는 무게는\n27킬로그램쯤으로 늘어난다.", topic: "몸" },
+  { text: "곶감의 흰 가루는 곰팡이가 아니다.\n감 속의 당분이 겉으로 배어 나와\n굳은 것이다.", topic: "먹을 것" },
+  { text: "금성은 하루가 일 년보다 길다.\n스스로 한 바퀴 도는 데 243일,\n해를 한 바퀴 도는 데 225일이 걸린다.", topic: "하늘" },
+  { text: "자이언트 세쿼이아는 산불이 필요하다.\n불의 열기에 솔방울이 말라 벌어져야\n씨앗이 쏟아진다.", topic: "나무" },
+  { text: "고양이 혀의 까끌까끌한 돌기는\n손톱과 같은 성분이다.\n목구멍 쪽으로 누운 갈고리 모양이다.", topic: "고양이" },
+  { text: "전자레인지는\n레이더 장비 앞에 서 있던 기술자의 주머니에서\n초콜릿이 녹은 데서 시작됐다.", topic: "발명" },
+  { text: "지구에서 가장 큰 사막은\n사하라가 아니라 남극이다.\n사막은 덥고 추운 게 아니라\n비가 얼마나 적은지로 정한다.", topic: "지구" },
+  { text: "바닐라는 난초의 열매다.", topic: "먹을 것" },
+  { text: "딱따구리의 혀는 너무 길어서\n머리뼈 뒤쪽을 한 바퀴 감고 있다.", topic: "새" },
+  { text: "백두산 천지와 한라산 백록담은\n둘 다 화산이 터진 자리에\n물이 고인 것이다.", topic: "산" },
+  { text: "고구마는 뿌리고\n감자는 줄기다.", topic: "먹을 것" },
+  { text: "별이 반짝이는 건 별 때문이 아니다.\n지구의 공기가 흔들리기 때문이다.\n우주에서 보면 별은 반짝이지 않는다.", topic: "하늘" },
+  { text: "무궁화 한 송이는\n아침에 피어 저녁에 진다.\n대신 석 달 넘게 날마다 새 꽃이 핀다.", topic: "꽃" },
+  { text: "빅벤은 시계탑의 이름이 아니다.\n그 안에 걸린 큰 종의 이름이다.", topic: "여행" },
+  { text: "김치가 빨개진 건 그리 오래되지 않았다.\n고추는 임진왜란 무렵에야\n이 땅에 들어왔다.", topic: "우리나라" },
+  { text: "북극제비갈매기는 해마다\n북극과 남극 사이를 오간다.\n그래서 한 해에 여름을 두 번 산다.", topic: "새" },
+  { text: "자유의 여신상은 원래 구릿빛이었다.\n구리에 녹이 슬어\n지금의 초록색이 됐다.", topic: "여행" },
+  { text: "파인애플은 열매 하나가 아니다.\n백 송이가 넘는 꽃이 저마다 맺은 열매가\n한 덩이로 붙은 것이다.", topic: "식물" },
+  { text: "사하라의 모래 먼지는 대서양을 건너\n아마존 숲에 떨어진다.\n그 먼지 속의 인이 숲의 거름이 된다.", topic: "지구" },
+  { text: "반딧불이의 빛은\n열이 거의 나지 않는 차가운 빛이다.", topic: "곤충" },
+  { text: "나이테의 옅고 넓은 부분은 봄에 자란 것이고\n짙고 촘촘한 부분은 여름과 가을에 자란 것이다.", topic: "나무" },
+  { text: "벌새는 뒤로도 난다.\n공중에 멈춰 서서 꿀을 빨다가\n그대로 뒷걸음질 친다.", topic: "새" },
 ];
 
 // ══════════════════════════════════════════
@@ -520,10 +673,10 @@ function dayIdx() {
   return Math.round((t - DAY_ANCHOR) / 86400000);
 }
 function mod(n, m) { return ((n % m) + m) % m; }
-// v8 시작일(2026-10-14, dayIdx 286)에 명언·말씀·사실 목록의 첫 항목이 나오도록.
+// v10 시작일(2026-12-15, dayIdx 348)에 명언·질문·말씀·사실 목록의 첫 항목이 나오도록.
 // 시험 영어는 v7 흐름 그대로 이어감.
-const V8_START = 286;
-const QUOTE_PHASE = -V8_START, BUD_PHASE = -V8_START, FACT_PHASE = -V8_START, ENG_PHASE = 49;
+const V10_START = 348;
+const QUOTE_PHASE = -V10_START, ASK_PHASE = -V10_START, BUD_PHASE = -V10_START, FACT_PHASE = -V10_START, ENG_PHASE = 49;
 
 function ls(key, fallback = null) {
   try {
@@ -598,6 +751,10 @@ function renderQuote() {
   const badge = document.getElementById('quoteBadge');
   if (q.ai) { badge.textContent = 'AI 창작'; badge.style.display = 'inline-block'; }
   else badge.style.display = 'none';
+}
+// ── 오늘의 질문 ──
+function renderAsk() {
+  document.getElementById('askText').textContent = ASKS[mod(dayIdx() + ASK_PHASE, ASKS.length)];
 }
 // ── 불교 말씀 ──
 function renderBud() {
@@ -1571,10 +1728,286 @@ async function backgroundPull() {
 
 
 // ══════════════════════════════════════════
+// 타이머 v10 — 턱 당기기 · 매달리기 · 명상
+//  · 눈 감고 하는 용도. 구간이 바뀔 때마다 싱잉볼 같은 종소리로 알려 줘.
+//  · 듣고 있던 음악은 끊지 않고 그 위에 얹혀. (아이폰은 무음 스위치를 꺼야 들려)
+//  · 종소리는 시작할 때 전부 예약해 둬서 시간이 밀리지 않아.
+//  · 높은 종 = 시작(당겨/매달려), 낮은 종 = 풀고 쉬어, 종 세 번 = 전부 끝.
+//  · 쉬는 시간이 20초 이상이면 다시 시작하기 5초 전에 '톡톡' 예고음.
+// ══════════════════════════════════════════
+(function () {
+  const RT = {
+    chin: { name: '턱 당기기', kind: 'sets', hold: '당기기', def: { prep: 10, hold: 15, rest: 10, sets: 10 },
+      opts: [['prep', '준비', 3, 60, 1, 's'], ['hold', '당기기', 3, 120, 1, 's'], ['rest', '쉬기', 3, 120, 1, 's'], ['sets', '세트', 1, 30, 1, 'n']] },
+    hang: { name: '매달리기', kind: 'sets', hold: '매달리기', def: { prep: 10, hold: 30, rest: 90, sets: 5 },
+      opts: [['prep', '준비', 3, 60, 1, 's'], ['hold', '매달리기', 5, 180, 5, 's'], ['rest', '쉬기', 10, 300, 10, 's'], ['sets', '세트', 1, 20, 1, 'n']] },
+    med: { name: '명상', kind: 'sit', def: { prep: 10, min: 10, mid: 5 },
+      opts: [['prep', '준비', 3, 60, 1, 's'], ['min', '시간', 1, 60, 1, 'm'], ['mid', '중간 종', 0, 30, 1, 'mid']] },
+  };
+  const KEYS = ['chin', 'hang', 'med'];
+  const SOON_MIN_REST = 20, SOON_BEFORE = 5;
+
+  // ── 설정 (기기에 저장) ──
+  const saved = ls('timer_cfg', null) || {};
+  const cfg = { vol: typeof saved.vol === 'number' ? saved.vol : 30, last: RT[saved.last] ? saved.last : 'chin' };
+  KEYS.forEach(k => {
+    cfg[k] = Object.assign({}, RT[k].def);
+    if (saved[k]) Object.keys(RT[k].def).forEach(f => { if (typeof saved[k][f] === 'number') cfg[k][f] = saved[k][f]; });
+  });
+  const save = () => lsSet('timer_cfg', cfg);
+
+  const $ = id => document.getElementById(id);
+  const el = { tm: $('tm'), tabs: $('tmTabs'), phase: $('tmPhase'), count: $('tmCount'), set: $('tmSet'),
+    barWrap: $('tmBarWrap'), bar: $('tmBar'), go: $('tmGo'), note: $('tmNote'), sounds: $('tmSounds'),
+    opts: $('tmOpts'), total: $('tmTotal'), today: $('tmToday'), dock: $('dock') };
+
+  let cur = cfg.last, ctx = null, master = null, run = null, lock = null, raf = 0;
+
+  const fmtDur = s => s < 60 ? s + '초' : Math.floor(s / 60) + '분' + (s % 60 ? ' ' + (s % 60) + '초' : '');
+  const fmtClock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  function fmtVal(v, unit) {
+    if (unit === 's') return fmtDur(v);
+    if (unit === 'm') return v + '분';
+    if (unit === 'n') return v + '세트';
+    return v === 0 ? '없음' : v + '분마다';
+  }
+
+  // ── 오늘 한 것 ──
+  const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  function todayLog() { return (ls('timer_log', {}) || {})[dayKey()] || {}; }
+  function addLog(k) {
+    const log = ls('timer_log', {}) || {};
+    const dk = dayKey();
+    log[dk] = log[dk] || {};
+    log[dk][k] = (log[dk][k] || 0) + 1;
+    const days = Object.keys(log);
+    if (days.length > 60) days.sort((a, b) => new Date(a.replace(/-/g, '/')) - new Date(b.replace(/-/g, '/'))).slice(0, days.length - 60).forEach(d => delete log[d]);
+    lsSet('timer_log', log);
+  }
+  function drawToday() {
+    const t = todayLog();
+    const parts = KEYS.filter(k => t[k]).map(k => RT[k].name + ' ' + t[k]);
+    el.today.textContent = parts.length ? '오늘 · ' + parts.join(' · ') : '';
+    el.dock.querySelectorAll('button').forEach(b => b.classList.toggle('done', !!t[b.dataset.r]));
+  }
+
+  // ── 순서 짜기 ── segs: 화면에 보일 구간, cues: 종소리 (초 단위, 시작 기준)
+  function plan(k) {
+    const c = cfg[k], segs = [], cues = [{ t: 0, s: 'tick' }];
+    let t = c.prep;
+    segs.push({ label: '준비', cls: 'c-prep', dur: c.prep, sub: '곧 종이 울리면 시작' });
+    if (RT[k].kind === 'sets') {
+      for (let i = 0; i < c.sets; i++) {
+        if (i > 0 && c.rest >= SOON_MIN_REST) cues.push({ t: t - SOON_BEFORE, s: 'soon' });
+        cues.push({ t, s: 'hold' });
+        segs.push({ label: RT[k].hold, cls: 'c-hold', dur: c.hold, sub: (i + 1) + ' / ' + c.sets + ' 세트' });
+        t += c.hold;
+        if (i < c.sets - 1) {
+          cues.push({ t, s: 'rest' });
+          segs.push({ label: '쉬기', cls: 'c-rest', dur: c.rest, sub: (i + 1) + ' / ' + c.sets + ' 세트 끝' });
+          t += c.rest;
+        } else cues.push({ t, s: 'done' });
+      }
+    } else {
+      const len = c.min * 60;
+      cues.push({ t, s: 'medStart' });
+      if (c.mid > 0) for (let m = c.mid * 60; m <= len - 30; m += c.mid * 60) cues.push({ t: t + m, s: 'medMid' });
+      segs.push({ label: '명상', cls: 'c-sit', dur: len, sub: c.min + '분', clock: true });
+      t += len;
+      cues.push({ t, s: 'medEnd' });
+    }
+    return { segs, cues, total: t };
+  }
+
+  // ── 소리 ──
+  function audio() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw new Error('no audio');
+      try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}   // 음악을 끊지 않고 섞이게 (iOS)
+      ctx = new AC();
+    }
+    if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} }
+    return ctx;
+  }
+  const gainOf = v => Math.pow(v / 100, 2) * 0.9;
+  function newBus() { const g = ctx.createGain(); g.gain.value = gainOf(cfg.vol); g.connect(ctx.destination); return g; }
+  // 싱잉볼 느낌: 기본음 + 살짝 어긋난 음(울렁임) + 비정수 배음, 길게 사라짐
+  function bowl(bus, t, f, level, dur) {
+    [[1, 1], [1.004, 0.55], [2.76, 0.22], [5.4, 0.06]].forEach((p, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f * p[0];
+      const d = dur / (i < 2 ? 1 : i === 2 ? 1.8 : 3.5);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(level * p[1], t + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + d + 0.05);
+    });
+  }
+  const SND = {
+    tick:     (b, t) => bowl(b, t, 880, 0.12, 0.6),
+    soon:     (b, t) => { bowl(b, t, 880, 0.16, 0.5); bowl(b, t + 0.45, 880, 0.16, 0.5); },
+    hold:     (b, t) => bowl(b, t, 587.33, 0.55, 5),
+    rest:     (b, t) => bowl(b, t, 293.66, 0.7, 4.5),
+    done:     (b, t) => { bowl(b, t, 293.66, 0.6, 4); bowl(b, t + 0.7, 440, 0.5, 4); bowl(b, t + 1.4, 587.33, 0.5, 6); },
+    medStart: (b, t) => bowl(b, t, 220, 0.8, 11),
+    medMid:   (b, t) => bowl(b, t, 330, 0.3, 7),
+    medEnd:   (b, t) => { bowl(b, t, 220, 0.8, 9); bowl(b, t + 3.2, 220, 0.7, 9); bowl(b, t + 6.4, 220, 0.65, 12); },
+  };
+  const TESTS = {
+    sets: [['hold', '높은 종', '시작'], ['rest', '낮은 종', '풀고 쉬기'], ['done', '종 세 번', '전부 끝']],
+    sit:  [['medStart', '깊은 종', '시작'], ['medMid', '작은 종', '중간'], ['medEnd', '깊은 종 세 번', '끝']],
+  };
+  function testSound(name) {
+    if (run) return;
+    try { audio(); } catch (e) { el.note.textContent = '이 브라우저에서는 소리를 낼 수 없어.'; return; }
+    const bus = newBus();
+    SND[name](bus, ctx.currentTime + 0.05);
+    setTimeout(() => { try { bus.disconnect(); } catch (e) {} }, 20000);
+  }
+
+  // ── 화면 꺼짐 방지 ──
+  const SCREEN_WARN = '화면이 꺼지면 종소리도 멈출 수 있어. 화면을 켜 둔 채로 해 줘.';
+  function keepAwake() {
+    if (!('wakeLock' in navigator)) { el.note.textContent = SCREEN_WARN; return; }
+    navigator.wakeLock.request('screen').then(l => { lock = l; if (run) el.note.textContent = '하는 동안 화면이 꺼지지 않게 잡아 둘게.'; })
+      .catch(() => { el.note.textContent = SCREEN_WARN; });
+  }
+  function letSleep() { try { if (lock) lock.release(); } catch (e) {} lock = null; }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && run) {
+      try { ctx.resume(); } catch (e) {}
+      if (!lock || lock.released) keepAwake();
+    }
+  });
+
+  // ── 화면 그리기 ──
+  function drawIdle(doneKey) {
+    el.phase.className = 'tm-phase';
+    el.barWrap.className = 'tm-bar';
+    el.go.classList.remove('on');
+    el.opts.classList.remove('busy');
+    el.count.classList.remove('small');
+    if (doneKey) {
+      el.phase.textContent = '끝. 수고했어';
+      el.count.textContent = '✓';
+      el.set.textContent = RT[doneKey].kind === 'sets' ? cfg[doneKey].sets + '세트 완료' : cfg[doneKey].min + '분 앉았어';
+      el.bar.style.width = '100%';
+      el.go.textContent = '다시 하기';
+    } else {
+      el.phase.textContent = RT[cur].name;
+      el.count.textContent = '–';
+      el.set.textContent = '';
+      el.bar.style.width = '0';
+      el.go.textContent = '시작';
+    }
+  }
+  function drawTabs() { el.tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.r === cur)); }
+  function drawOpts() {
+    const c = cfg[cur];
+    el.opts.innerHTML = '';
+    RT[cur].opts.forEach(([f, label, min, max, step, unit]) => {
+      const row = document.createElement('div'); row.className = 'tm-row';
+      const name = document.createElement('span'); name.textContent = label;
+      const st = document.createElement('span'); st.className = 'tm-step';
+      const minus = document.createElement('button'); minus.textContent = '−'; minus.setAttribute('aria-label', label + ' 줄이기');
+      const out = document.createElement('span'); out.textContent = fmtVal(c[f], unit);
+      const plus = document.createElement('button'); plus.textContent = '+'; plus.setAttribute('aria-label', label + ' 늘리기');
+      const ch = d => { if (run) return; c[f] = Math.max(min, Math.min(max, c[f] + d)); save(); out.textContent = fmtVal(c[f], unit); drawTotal(); };
+      minus.addEventListener('click', () => ch(-step)); plus.addEventListener('click', () => ch(step));
+      st.appendChild(minus); st.appendChild(out); st.appendChild(plus);
+      row.appendChild(name); row.appendChild(st); el.opts.appendChild(row);
+    });
+    const row = document.createElement('div'); row.className = 'tm-row';
+    const name = document.createElement('span'); name.textContent = '종소리 크기';
+    const vol = document.createElement('input'); vol.type = 'range'; vol.min = 2; vol.max = 100; vol.value = cfg.vol; vol.setAttribute('aria-label', '종소리 크기');
+    vol.addEventListener('input', () => { cfg.vol = +vol.value; save(); if (master) master.gain.value = gainOf(cfg.vol); });
+    row.appendChild(name); row.appendChild(vol); el.opts.appendChild(row);
+
+    el.sounds.innerHTML = '';
+    TESTS[RT[cur].kind].forEach(([s, a, b]) => {
+      const btn = document.createElement('button');
+      const bb = document.createElement('b'); bb.textContent = a;
+      btn.appendChild(bb); btn.appendChild(document.createTextNode(b));
+      btn.addEventListener('click', () => testSound(s));
+      el.sounds.appendChild(btn);
+    });
+    drawTotal();
+  }
+  function drawTotal() { el.total.textContent = '전체 ' + fmtDur(plan(cur).total); }
+  function select(k) {
+    if (run) stop(false);
+    cur = k; cfg.last = k; save();
+    drawTabs(); drawOpts(); drawIdle(null); el.note.textContent = '';
+  }
+
+  // ── 진행 ──
+  function start() {
+    try { audio(); } catch (e) { el.note.textContent = '이 브라우저에서는 소리를 낼 수 없어.'; return; }
+    master = newBus();
+    const p = plan(cur), t0 = ctx.currentTime + 0.12;
+    p.cues.forEach(c => SND[c.s](master, t0 + c.t));
+    run = { key: cur, t0, p };
+    el.go.textContent = '그만'; el.go.classList.add('on');
+    el.opts.classList.add('busy');
+    el.note.textContent = '';
+    keepAwake();
+    loop();
+  }
+  function stop(done) {
+    cancelAnimationFrame(raf);
+    const key = run ? run.key : null, m = master;
+    if (!done && m) { try { m.gain.cancelScheduledValues(ctx.currentTime); m.gain.setTargetAtTime(0, ctx.currentTime, 0.05); } catch (e) {} }
+    setTimeout(() => { try { m && m.disconnect(); } catch (e) {} }, done ? 22000 : 500);
+    master = null; run = null; letSleep();
+    el.note.textContent = '';
+    if (done && key) { addLog(key); drawToday(); }
+    drawIdle(done ? key : null);
+  }
+  function loop() {
+    if (!run) return;
+    const e = ctx.currentTime - run.t0, p = run.p;
+    if (e >= p.total) { stop(true); return; }
+    let acc = 0, seg = p.segs[0];
+    for (const s of p.segs) { if (e < acc + s.dur) { seg = s; break; } acc += s.dur; }
+    const into = Math.max(0, e - acc), left = Math.max(1, Math.ceil(seg.dur - into));
+    el.phase.textContent = seg.label; el.phase.className = 'tm-phase ' + seg.cls;
+    const clock = seg.clock || left >= 60;
+    el.count.textContent = clock ? fmtClock(left) : left;
+    el.count.classList.toggle('small', !!clock);
+    el.set.textContent = seg.sub;
+    el.barWrap.className = 'tm-bar ' + seg.cls;
+    el.bar.style.width = (Math.min(1, into / seg.dur) * 100).toFixed(1) + '%';
+    raf = requestAnimationFrame(loop);
+  }
+
+  el.go.addEventListener('click', () => { run ? stop(false) : start(); });
+  el.tabs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.r !== cur || run) select(b.dataset.r); }));
+
+  // ── 열고 닫기 ── (뒤로 가기를 누르면 오행으로 돌아와)
+  function hide() { if (run) stop(false); el.tm.classList.remove('open'); document.body.style.overflow = ''; drawToday(); }
+  window.openTimer = function (k) {
+    select(RT[k] ? k : cfg.last);
+    drawToday();
+    el.tm.classList.add('open'); el.tm.scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+    try { history.pushState({ tm: 1 }, ''); } catch (e) {}
+  };
+  window.closeTimer = function () {
+    if (history.state && history.state.tm) { try { history.back(); return; } catch (e) {} }
+    hide();
+  };
+  window.addEventListener('popstate', () => { if (el.tm.classList.contains('open')) hide(); });
+
+  drawToday();
+})();
+
+// ══════════════════════════════════════════
 // 시작
 // ══════════════════════════════════════════
 initDate();
 renderQuote();
+renderAsk();
 renderBud();
 renderFact();
 renderEnglish();
